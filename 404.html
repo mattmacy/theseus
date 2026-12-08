@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Moved to retroludic.games</title>
+<link rel="canonical" href="https://retroludic.games/">
+<noscript><meta http-equiv="refresh" content="0; url=https://retroludic.games/"></noscript>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #111; color: #ddd; font: 17px/1.5 system-ui, -apple-system, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+  a { color: #7fd0a0; }
+  p { max-width: 34em; margin: 0.5em auto; }
+  .small { color: #999; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p>These games have moved to <a id="to" href="https://retroludic.games/">retroludic.games</a>.</p>
+  <p class="small">Games saved on this old address stay here for now: a way to bring them over is coming.</p>
+</main>
+<script>
+// The old site (mattmacy.github.io/theseus) moved to https://retroludic.games. The same path and
+// query, without the /theseus prefix: /theseus/play.html?exe=dxd_prog -> /play.html?exe=dxd_prog.
+// The old offline service worker and its page cache are removed first (saved games are in OPFS,
+// which this doesn't touch).
+(function () {
+  var p = location.pathname.replace(/^\/theseus(?=\/|$)/, "");
+  if (p === "" || p === "/index.html") p = "/";
+  if (p === "/404.html") p = "/";
+  var to = "https://retroludic.games" + p + location.search + location.hash;
+  document.getElementById("to").href = to;
+  var go = function () { location.replace(to); };
+  var cleanup = [];
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations)
+      cleanup.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+        return Promise.all(rs.map(function (r) { return r.unregister(); }));
+      }));
+    if (self.caches && caches.keys)
+      cleanup.push(caches.keys().then(function (ks) {
+        return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+      }));
+  } catch (e) {}
+  // Go after the cleanup, or after 1.5 s whatever happens.
+  Promise.race([Promise.all(cleanup), new Promise(function (r) { setTimeout(r, 1500); })]).then(go, go);
+})();
+</script>
+</body>
+</html>
